@@ -413,3 +413,55 @@ def test_no_retry_when_found_or_nothing_to_drop(api, client):
     api.add("match", {"result": []})
     run(matches.get_results(client, "leagueoflegends", team="Fnatic"))
     assert len(api.calls) == 1
+
+
+def test_tournament_page_and_streams():
+    row = {
+        "tournament": "LEC 2027 Winter",
+        "pagename": "LEC/2027/Winter/Regular_Season",
+        "parent": "LEC/2027/Winter",
+        "date": "2027-01-15 16:00:00",
+        "dateexact": "1",
+        "finished": "0",
+        "stream": {"twitch": "LEC", "twitch_de_1": "PrimeLeague", "youtube": "LEC", "afreeca": ""},
+        "match2opponents": [{"name": "G2 Esports"}, {"name": "Fnatic"}],
+    }
+    match = parse_match(row, "leagueoflegends")
+    assert match is not None
+    assert match.page == "LEC/2027/Winter"
+    assert match.streams == {"twitch": "LEC", "twitch_de_1": "PrimeLeague", "youtube": "LEC"}
+
+    row.pop("parent")
+    row["stream"] = []  # LPDB sends an empty list when nothing is listed
+    match = parse_match(row, "leagueoflegends")
+    assert match is not None
+    assert match.page == "LEC/2027/Winter/Regular_Season"
+    assert match.streams == {}
+
+
+def test_team_page_short_name_and_logos():
+    row = {
+        "tournament": "RLCS",
+        "date": "2026-12-09 15:00:00",
+        "dateexact": "1",
+        "finished": "0",
+        "match2opponents": [
+            {
+                "name": "Wolves Esports",
+                "teamtemplate": {
+                    "page": "Wolves Esports",
+                    "shortname": "WLV",
+                    "imageurl": "https://liquipedia.net/commons/images/wlv-light.png",
+                    "imagedarkurl": "",
+                },
+            },
+            {"name": "Pioneers", "teamtemplate": []},  # no template: nothing invented
+        ],
+    }
+    match = parse_match(row, "rocketleague")
+    assert match is not None
+    wolves, pioneers = match.opponent1, match.opponent2
+    assert (wolves.page, wolves.short_name) == ("Wolves Esports", "WLV")
+    assert wolves.logo_url == "https://liquipedia.net/commons/images/wlv-light.png"
+    assert wolves.logo_dark_url == wolves.logo_url  # falls back to the light logo
+    assert (pioneers.page, pioneers.logo_url, pioneers.logo_dark_url) == (None, None, None)

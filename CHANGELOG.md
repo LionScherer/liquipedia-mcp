@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `Match.page` (tournament wiki page, the `parent` field, falling back to `pagename`)
+  and `Match.streams` (broadcast channels by platform/language, e.g. `twitch`,
+  `twitch_de_1`, `youtube`), so consumers can link the tournament and the stream.
+- `Opponent.page`, `Opponent.short_name`, `Opponent.logo_url` and
+  `Opponent.logo_dark_url` from the team template that LPDB already returns with
+  `match2opponents` (no extra request).
+
 ## [0.1.0] - 2026-10-19
 
 ### Added

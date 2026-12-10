@@ -57,6 +57,15 @@ class Opponent(_Serializable):
     """Running series score of a match that is not finished yet (``score`` stays
     ``None`` there). Only set when LPDB has a real value (>= 0); it can still be a
     0 placeholder for a match that has not begun, so check the start time first."""
+    page: str | None = None
+    """Team wiki page ("Wolves Esports"); URL ``https://liquipedia.net/<wiki>/<page>``.
+    Only for team opponents with a team template."""
+    short_name: str | None = None
+    """Short team name from the team template, e.g. ``"WLV"``."""
+    logo_url: str | None = None
+    """Team logo for light backgrounds (Liquipedia Commons, 400 px thumbnail)."""
+    logo_dark_url: str | None = None
+    """Team logo for dark backgrounds; falls back to ``logo_url``."""
 
 
 @dataclass
@@ -111,6 +120,13 @@ class Match(_Serializable):
     day: str | None = None
     """UTC calendar day of ``date`` ("2026-10-20"); the only meaningful part of
     day-only (``date_exact=False``) matches."""
+    page: str | None = None
+    """Wiki page of the tournament ("LEC/2027/Winter"); the URL is
+    ``https://liquipedia.net/<wiki>/<page>``."""
+    streams: dict[str, str] = field(default_factory=dict)
+    """Broadcast channels as listed on the wiki, e.g. ``{"twitch": "LEC",
+    "twitch_de_1": "...", "youtube": "LEC"}``. Keys are platform plus optional
+    language and number; values are channel names, not URLs."""
 
     @property
     def score_line(self) -> str | None:

@@ -55,7 +55,7 @@ from liquipedia_mcp.validation import (
 MATCH_FIELDS = (
     "tournament,date,dateexact,winner,finished,bestof,status,liquipediatier,"
     "liquipediatiertype,section,tickername,game,extradata,match2opponents,"
-    "match2games,match2bracketdata"
+    "match2games,match2bracketdata,pagename,parent,stream"
 )
 MAX_MATCHES = 50
 DATE_ONLY_LIMIT = 200
@@ -98,11 +98,16 @@ def _opponent(raw: Any) -> Opponent | None:
         pname = to_str(player.get("name")) or to_str(player.get("displayname"))
         if pname:
             players.append(clean_player_name(pname))
+    team = to_dict(data.get("teamtemplate"))
     return Opponent(
         name=name,
         score=score if score is not None and score >= 0 else None,
         status=status if status and status.upper() != "S" else None,
         players=players,
+        page=to_str(team.get("page")),
+        short_name=to_str(team.get("shortname")),
+        logo_url=to_str(team.get("imageurl")),
+        logo_dark_url=to_str(team.get("imagedarkurl")) or to_str(team.get("imageurl")),
     )
 
 
@@ -254,6 +259,12 @@ def parse_match(
         games=games,
         mvp=_mvp(to_dict(row.get("extradata"))) if finished else None,
         day=f"{date:%Y-%m-%d}" if date else None,
+        page=to_str(row.get("parent")) or to_str(row.get("pagename")),
+        streams={
+            str(k): str(v).strip()
+            for k, v in to_dict(row.get("stream")).items()
+            if isinstance(v, str) and v.strip()
+        },
     )
 
 
